@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+    <title>💻 AI Lesson 7 – Programming with AI (Part 1) | Interactive Class</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Nunito', 'Poppins', sans-serif;
+            background: linear-gradient(160deg, #e3f2fd 0%, #e8f5e9 40%, #f3e5f5 100%);
+            min-height: 100vh; padding: 1.8rem 1.5rem;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .main-app {
+            max-width: 1350px; width: 100%;
+            background: rgba(255,255,255,0.78);
+            backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+            border-radius: 48px;
+            box-shadow: 0 30px 65px rgba(0,20,50,0.10), inset 0 1px 0 rgba(255,255,255,0.85);
+            padding: 2rem 2.2rem 2.8rem; border: 1px solid rgba(255,255,255,0.55);
+            display: flex; flex-direction: column; gap: 2rem;
+        }
+        .top-header {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            background: #ffffffec; border-radius: 36px; padding: 1.5rem 2rem;
+            box-shadow: 0 14px 30px rgba(0,0,0,0.04); gap: 1.5rem;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand i { font-size: 2.8rem; color: #1565c0; filter: drop-shadow(0 6px 10px rgba(21,101,192,0.35)); }
+        .brand h1 {
+            font-size: 2rem; font-weight: 800;
+            background: linear-gradient(135deg, #0d47a1, #1565c0);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .players-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 2rem; }
+        .player-card {
+            display: flex; align-items: center; gap: 14px; background: #f8f9ff;
+            border-radius: 60px; padding: 0.7rem 1.6rem 0.7rem 0.9rem;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.04); transition: all 0.25s;
+            border: 2px solid transparent; position: relative;
+        }
+        .player-card.active-turn {
+            border: 2px solid #f9ca24; box-shadow: 0 0 24px #f9ca2490;
+            background: #fffde7; animation: glowPulse 1.2s infinite alternate;
+        }
+        @keyframes glowPulse { from { box-shadow: 0 0 18px #f9ca2470; } to { box-shadow: 0 0 30px #f9ca24b8; } }
+        .avatar-btn {
+            font-size: 2.6rem; background: white; border-radius: 50%; width: 55px; height: 55px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.07); cursor: pointer; border: none; outline: none; line-height: 1; transition: 0.2s;
+        }
+        .avatar-btn:hover { transform: scale(1.08); box-shadow: 0 12px 24px rgba(21,101,192,0.28); }
+        .player-info { display: flex; flex-direction: column; }
+        .player-name-input {
+            border: none; background: transparent; font-weight: 700; font-size: 1.05rem; width: 120px;
+            outline: none; font-family: 'Nunito', sans-serif; border-bottom: 2px dashed #90caf9; padding: 3px 6px;
+        }
+        .player-score { font-weight: 800; font-size: 1.3rem; color: #2d2b4e; display: flex; align-items: center; gap: 5px; }
+        .player-score i { color: #f7b731; }
+        .avatar-popup {
+            display: none; position: absolute; top: 70px; left: 0; background: white;
+            border-radius: 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.15); padding: 14px; z-index: 100;
+            grid-template-columns: repeat(5, 1fr); gap: 10px; border: 1px solid #ddd;
+        }
+        .avatar-popup.show { display: grid; }
+        .avatar-option { font-size: 2rem; cursor: pointer; padding: 8px; border-radius: 16px; transition: 0.2s; text-align: center; }
+        .avatar-option:hover { background: #e3f2fd; transform: scale(1.2); }
+        .module-tabs { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+        .module-tab {
+            background: white; border: none; padding: 0.9rem 1.8rem; border-radius: 40px;
+            font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 8px;
+            cursor: pointer; transition: 0.25s; box-shadow: 0 6px 14px rgba(0,0,0,0.04);
+            color: #0d47a1; background: #ffffffdd; backdrop-filter: blur(8px);
+        }
+        .module-tab.active { background: #0d47a1; color: white; box-shadow: 0 16px 28px #0d47a150; transform: translateY(-2px); }
+        .module-content {
+            background: white; border-radius: 40px; padding: 2rem 2.2rem;
+            box-shadow: 0 22px 40px rgba(0,0,0,0.05); display: none; animation: fadeSlide 0.35s ease;
+        }
+        .module-content.active { display: block; }
+        @keyframes fadeSlide { 0% { opacity: 0.4; transform: translateY(12px); } 100% { opacity: 1; transform: translateY(0); } }
+        .theory-block h2 { font-size: 2rem; font-weight: 800; color: #2c2547; margin-bottom: 1rem; display: flex; align-items: center; gap: 12px; }
+        .theory-block h3 { font-size: 1.3rem; font-weight: 700; color: #3d348b; margin: 1.2rem 0 0.6rem; }
+        .theory-block p { font-size: 1.1rem; line-height: 1.75; margin-bottom: 1rem; color: #333; }
+        .expand-btn {
+            background: #e3f2fd; border: none; border-radius: 30px; padding: 0.6rem 1.4rem;
+            font-weight: 700; cursor: pointer; color: #0d47a1; margin: 0.8rem 0 1.2rem; transition: 0.2s; font-size: 0.95rem;
+        }
+        .expand-btn:hover { background: #bbdefb; }
+        .extra-detail {
+            background: #fafbff; padding: 1.3rem; border-radius: 20px; margin: 1rem 0;
+            display: none; border-left: 6px solid #1565c0; font-size: 1rem; line-height: 1.7;
+        }
+        .extra-detail.show { display: block; }
+        .highlight-box {
+            background: #fff9c4; border-radius: 20px; padding: 1rem 1.4rem; margin: 1rem 0;
+            font-weight: 600; border: 2px dashed #f9a825;
+        }
+        .quiz-area { margin-top: 2rem; background: #f9f7ff; border-radius: 32px; padding: 1.8rem; }
+        .quiz-area h3 { font-weight: 800; margin-bottom: 1rem; color: #3d348b; }
+        .level-selector { display: flex; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .level-btn {
+            background: white; border: 2px solid #90caf9; border-radius: 30px; padding: 0.5rem 1.4rem;
+            font-weight: 700; cursor: pointer; transition: 0.2s; color: #0d47a1;
+        }
+        .level-btn.selected { background: #1565c0; color: white; border-color: #1565c0; }
+        .quiz-play-area { background: white; border-radius: 28px; padding: 1.8rem; text-align: center; }
+        .turn-indicator {
+            font-weight: 700; font-size: 1.2rem; margin-bottom: 1rem; padding: 0.4rem 1.2rem;
+            background: #fff3cd; border-radius: 30px; display: inline-block;
+        }
+        .question-text { font-size: 1.5rem; font-weight: 700; margin: 1.2rem 0; }
+        .answer-buttons { display: flex; gap: 1.5rem; justify-content: center; margin: 1.5rem 0; flex-wrap: wrap; }
+        .answer-btn {
+            font-size: 1.3rem; padding: 0.9rem 2rem; border-radius: 60px; border: none;
+            font-weight: 800; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 8px;
+        }
+        .answer-btn:active { transform: scale(0.95); }
+        .btn-yes { background: #00b894; color: white; }
+        .btn-no { background: #d63031; color: white; }
+        .btn-yes:hover { background: #00a381; } .btn-no:hover { background: #c52222; }
+        .feedback-message { font-size: 1.2rem; font-weight: 700; margin: 1rem 0; }
+        .score-summary {
+            margin-top: 1.2rem; font-weight: 600; background: #f5f5f5; border-radius: 20px;
+            padding: 0.6rem 1rem; display: inline-block;
+        }
+        @media (max-width: 750px) { .top-header { flex-direction: column; align-items: flex-start; } }
+    </style>
+</head>
+<body>
+<div class="main-app">
+    <!-- HEADER -->
+    <div class="top-header">
+        <div class="brand">
+            <i class="fas fa-code"></i>
+            <h1>AI Lesson 7</h1>
+        </div>
+        <div class="players-panel">
+            <div class="player-card" id="player1Card">
+                <button class="avatar-btn" id="avatar1Btn">🐱</button>
+                <div class="player-info">
+                    <input type="text" class="player-name-input" id="player1Name" value="Ohana" placeholder="Name...">
+                    <div class="player-score"><i class="fas fa-star"></i> <span id="player1GlobalScore">0</span></div>
+                </div>
+            </div>
+            <div class="player-card" id="player2Card">
+                <button class="avatar-btn" id="avatar2Btn">🐶</button>
+                <div class="player-info">
+                    <input type="text" class="player-name-input" id="player2Name" value="Katniss" placeholder="Name...">
+                    <div class="player-score"><i class="fas fa-star"></i> <span id="player2GlobalScore">0</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="avatar-popup" id="avatarPopup"></div>
+
+    <!-- MODULE TABS -->
+    <div class="module-tabs">
+        <button class="module-tab active" data-module="1"><i class="fas fa-laptop-code"></i> 1. What is Programming?</button>
+        <button class="module-tab" data-module="2"><i class="fas fa-cogs"></i> 2. Basic Concepts</button>
+        <button class="module-tab" data-module="3"><i class="fas fa-puzzle-piece"></i> 3. Visual Languages</button>
+        <button class="module-tab" data-module="4"><i class="fas fa-rocket"></i> 4. Create AI Project</button>
+    </div>
+
+    <!-- MODULE 1 -->
+    <div class="module-content active" id="module1Content">
+        <div class="theory-block">
+            <h2><i class="fas fa-laptop-code" style="color:#1565c0;"></i> What is Programming?</h2>
+            <p><strong>Programming</strong> is how we give instructions to computers. A computer program is like a recipe that tells the computer exactly what to do, step by step.</p>
+            <p>Just like you might follow a dance routine or a recipe, a computer follows code – and if there's a mistake (a <strong>bug</strong>), things can go wrong!</p>
+            <button class="expand-btn" onclick="toggleDetail('detail1a')">📘 Dance Routine Analogy</button>
+            <div id="detail1a" class="extra-detail">
+                <p>💃 Imagine a simple dance: "Step left, clap, step right, clap, turn around." That's an algorithm! If you write "step left, clap, step left" twice, the dance might look weird – that's a bug. Programming is writing clear instructions so the computer performs perfectly every time.</p>
+            </div>
+            <h3>🐞 What is a Bug?</h3>
+            <p>A bug is an error or mistake in code. It can cause the program to crash, give wrong results, or behave unexpectedly. Debugging means finding and fixing those errors – a super important skill for programmers!</p>
+            <div class="highlight-box">💡 <strong>Key Takeaway:</strong> Programming = telling a computer what to do. Clear, correct instructions are essential.</div>
+        </div>
+        <div class="quiz-area" id="quizMod1">
+            <h3>🧠 Quiz: Programming Basics – True or False</h3>
+            <div class="level-selector" id="mod1Levels">
+                <button class="level-btn selected" data-level="easy">🌱 Easy</button>
+                <button class="level-btn" data-level="medium">🌿 Medium</button>
+                <button class="level-btn" data-level="hard">🌳 Hard</button>
+            </div>
+            <div id="mod1QuizContainer"></div>
+        </div>
+    </div>
+
+    <!-- MODULE 2 -->
+    <div class="module-content" id="module2Content">
+        <div class="theory-block">
+            <h2><i class="fas fa-cogs" style="color:#e65100;"></i> Basic Programming Concepts</h2>
+            <p>Every program – from a simple game to an AI system – uses a few building blocks: <strong>variables</strong>, <strong>loops</strong>, and <strong>conditional statements</strong>.</p>
+            <h3>🧮 Variables</h3>
+            <p>A variable is like a box that stores a value (a number, text, or true/false). You can change what's inside the box as the program runs. For example: <code>score = 10</code> – the variable <code>score</code> holds the number 10.</p>
+            <h3>🔄 Loops</h3>
+            <p>Loops let you repeat actions. Instead of writing "jump" 100 times, a loop can repeat that instruction for you. The two most common types are <strong>repeat (for)</strong> loops and <strong>while</strong> loops.</p>
+            <h3>❓ Conditionals</h3>
+            <p>Conditionals make decisions. They check a condition (e.g., "is score > 50?") and then do different things based on the answer – yes or no. This is how games know when you win or lose.</p>
+            <button class="expand-btn" onclick="toggleDetail('detail2')">🔍 Real-world example</button>
+            <div id="detail2" class="extra-detail">
+                <p>🎮 In a guessing game: <br> 1. Pick a secret number (store in variable).<br> 2. Ask the user for a guess (input).<br> 3. Use a conditional: if guess equals secret, say "You win!"; otherwise, give a hint and loop again.</p>
+            </div>
+            <div class="highlight-box">💡 <strong>Key Takeaway:</strong> Variables store data, loops repeat tasks, and conditionals make decisions – together they make programs smart.</div>
+        </div>
+        <div class="quiz-area" id="quizMod2">
+            <h3>🧩 Quiz: Programming Concepts – True or False</h3>
+            <div class="level-selector" id="mod2Levels">
+                <button class="level-btn selected" data-level="easy">🍏 Easy</button>
+                <button class="level-btn" data-level="medium">🍊 Medium</button>
+                <button class="level-btn" data-level="hard">🍋 Hard</button>
+            </div>
+            <div id="mod2QuizContainer"></div>
+        </div>
+    </div>
+
+    <!-- MODULE 3 -->
+    <div class="module-content" id="module3Content">
+        <div class="theory-block">
+            <h2><i class="fas fa-puzzle-piece" style="color:#6a1b9a;"></i> Visual Programming Languages</h2>
+            <p>Instead of typing complex code, beginners can use <strong>visual programming</strong> – dragging and dropping blocks that snap together like puzzle pieces. The most popular tool is <strong>Scratch</strong>, where you create programs by connecting colourful blocks.</p>
+            <h3>🖱️ Why Visual Programming?</h3>
+            <ul style="margin-left: 1.5rem; line-height: 2; font-size: 1.05rem;">
+                <li><strong>Easy to learn:</strong> No need to memorize syntax – just click and drag.</li>
+                <li><strong>Immediate feedback:</strong> See your characters move and react instantly.</li>
+                <li><strong>Builds logic:</strong> You still use loops, variables, and conditionals, just in a visual way.</li>
+                <li><strong>AI integration:</strong> Some visual tools have AI extensions to recognize speech or images.</li>
+            </ul>
+            <button class="expand-btn" onclick="toggleDetail('detail3')">🔍 Example: A Scratch guessing game</button>
+            <div id="detail3" class="extra-detail">
+                <p>🐱 In Scratch, you might have a cat sprite ask "What's my secret number?" and then compare the answer to a stored variable. If correct, the cat celebrates; if wrong, it gives a hint. All built with blocks like "if then", "ask and wait", and "set [score] to".</p>
+            </div>
+            <div class="highlight-box">💡 <strong>Key Takeaway:</strong> Visual languages lower the barrier to coding, letting you focus on creativity and problem‑solving.</div>
+        </div>
+        <div class="quiz-area" id="quizMod3">
+            <h3>🎨 Quiz: Visual Programming – True or False</h3>
+            <div class="level-selector" id="mod3Levels">
+                <button class="level-btn selected" data-level="easy">🐣 Easy</button>
+                <button class="level-btn" data-level="medium">🐥 Medium</button>
+                <button class="level-btn" data-level="hard">🦉 Hard</button>
+            </div>
+            <div id="mod3QuizContainer"></div>
+        </div>
+    </div>
+
+    <!-- MODULE 4 -->
+    <div class="module-content" id="module4Content">
+        <div class="theory-block">
+            <h2><i class="fas fa-rocket" style="color:#c2185b;"></i> Create Your First AI Project</h2>
+            <p>Now you'll apply what you've learned by building a simple AI‑powered project in a visual language. A great starter project is a <strong>guessing game</strong> or a <strong>chatbot character</strong> that responds to user input.</p>
+            <h3>🛠️ Step‑by‑Step Plan</h3>
+            <ol style="margin-left: 1.5rem; line-height: 2.2; font-size: 1.05rem;">
+                <li><strong>Choose a project:</strong> For example, a game where the computer guesses a number you're thinking of, using feedback "too high" or "too low".</li>
+                <li><strong>Design the logic:</strong> Think about the variables (secret number, guess), loops (keep asking until correct), and conditionals (compare guess to secret).</li>
+                <li><strong>Build in Scratch:</strong> Use blocks to ask the player, store the guess, and give hints. Add a score counter.</li>
+                <li><strong>Test and debug:</strong> Try it out! What if the player types something that isn't a number? Add checks.</li>
+                <li><strong>Improve:</strong> Make the hint smarter, add sound effects, or let the computer learn from previous rounds (AI touch!).</li>
+            </ol>
+            <button class="expand-btn" onclick="toggleDetail('detail4')">🌟 Example AI twist</button>
+            <div id="detail4" class="extra-detail">
+                <p>🤖 After a few rounds, the game could adjust its guessing strategy – e.g., if it often guesses too high, it starts lower next time. That simple adaptation is a form of basic AI!</p>
+            </div>
+            <div class="highlight-box">💡 <strong>Reflection:</strong> Building even a simple project teaches you how AI can be programmed – and that debugging is part of the fun.</div>
+        </div>
+        <div class="quiz-area" id="quizMod4">
+            <h3>🏆 Quiz: Project & Debugging – True or False</h3>
+            <div class="level-selector" id="mod4Levels">
+                <button class="level-btn selected" data-level="easy">🌟 Easy</button>
+                <button class="level-btn" data-level="medium">✨ Medium</button>
+                <button class="level-btn" data-level="hard">🚀 Hard</button>
+            </div>
+            <div id="mod4QuizContainer"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- GLOBAL PLAYER STATE ----------
+        let p1Score = 0, p2Score = 0;
+        const p1NameInput = document.getElementById('player1Name');
+        const p2NameInput = document.getElementById('player2Name');
+        const p1ScoreSpan = document.getElementById('player1GlobalScore');
+        const p2ScoreSpan = document.getElementById('player2GlobalScore');
+        const avatar1Btn = document.getElementById('avatar1Btn');
+        const avatar2Btn = document.getElementById('avatar2Btn');
+        const avatarPopup = document.getElementById('avatarPopup');
+        const p1Card = document.getElementById('player1Card');
+        const p2Card = document.getElementById('player2Card');
+        let currentAvatarTarget = 1;
+
+        function updateGlobalScores() {
+            p1ScoreSpan.textContent = p1Score;
+            p2ScoreSpan.textContent = p2Score;
+        }
+
+        const animalEmojis = ['🐱','🐶','🐰','🦊','🐼','🐨','🐸','🐵','🦁','🐯','🐮','🐷','🐻','🐔','🦄'];
+        function buildAvatarPopup() {
+            avatarPopup.innerHTML = '';
+            animalEmojis.forEach(emoji => {
+                const div = document.createElement('div'); div.className = 'avatar-option'; div.textContent = emoji;
+                div.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (currentAvatarTarget === 1) avatar1Btn.textContent = emoji; else avatar2Btn.textContent = emoji;
+                    avatarPopup.classList.remove('show');
+                });
+                avatarPopup.appendChild(div);
+            });
+        }
+        buildAvatarPopup();
+        avatar1Btn.addEventListener('click', (e) => { e.stopPropagation(); currentAvatarTarget=1; const r=avatar1Btn.getBoundingClientRect(); avatarPopup.style.top=(r.bottom+window.scrollY+8)+'px'; avatarPopup.style.left=(r.left+window.scrollX)+'px'; avatarPopup.classList.toggle('show'); });
+        avatar2Btn.addEventListener('click', (e) => { e.stopPropagation(); currentAvatarTarget=2; const r=avatar2Btn.getBoundingClientRect(); avatarPopup.style.top=(r.bottom+window.scrollY+8)+'px'; avatarPopup.style.left=(r.left+window.scrollX)+'px'; avatarPopup.classList.toggle('show'); });
+        document.addEventListener('click', () => avatarPopup.classList.remove('show'));
+
+        const moduleTabs = document.querySelectorAll('.module-tab');
+        const moduleContents = document.querySelectorAll('.module-content');
+        moduleTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const modId = tab.getAttribute('data-module');
+                moduleTabs.forEach(t => t.classList.remove('active')); tab.classList.add('active');
+                moduleContents.forEach(c => c.classList.remove('active'));
+                document.getElementById(`module${modId}Content`).classList.add('active');
+                p1Card.classList.remove('active-turn'); p2Card.classList.remove('active-turn');
+            });
+        });
+
+        window.toggleDetail = function(id) { const el = document.getElementById(id); if(el) el.classList.toggle('show'); };
+
+        // ---------- QUIZ DATA ----------
+        const quizData = {
+            1: {
+                easy: [
+                    { q: "A computer program is a set of instructions.", answer: true },
+                    { q: "A bug is a mistake in a program.", answer: true },
+                    { q: "Programming is only for adults.", answer: false }
+                ],
+                medium: [
+                    { q: "Debugging means finding and fixing errors.", answer: true },
+                    { q: "A program can run perfectly without any testing.", answer: false },
+                    { q: "A dance routine can be thought of as an algorithm.", answer: true }
+                ],
+                hard: [
+                    { q: "Computers can understand human speech without any programming.", answer: false },
+                    { q: "The order of instructions in a program usually matters.", answer: true },
+                    { q: "Writing a program is the same as writing a story.", answer: false }
+                ]
+            },
+            2: {
+                easy: [
+                    { q: "A variable can store a number.", answer: true },
+                    { q: "Loops allow you to repeat instructions.", answer: true },
+                    { q: "Conditionals help programs make decisions.", answer: true }
+                ],
+                medium: [
+                    { q: "A variable's value can never change.", answer: false },
+                    { q: "A 'while' loop keeps going as long as a condition is true.", answer: true },
+                    { q: "Conditional statements always use the word 'if'.", answer: false }
+                ],
+                hard: [
+                    { q: "You can have a loop inside another loop.", answer: true },
+                    { q: "All programs must use variables to work.", answer: false },
+                    { q: "An 'if‑else' statement can have more than two options.", answer: true }
+                ]
+            },
+            3: {
+                easy: [
+                    { q: "Visual programming uses blocks instead of text code.", answer: true },
+                    { q: "Scratch is a visual programming language.", answer: true },
+                    { q: "Visual programming is harder than text coding.", answer: false }
+                ],
+                medium: [
+                    { q: "You can create games with visual programming.", answer: true },
+                    { q: "Visual programming cannot use loops.", answer: false },
+                    { q: "Blocks in Scratch snap together to form a program.", answer: true }
+                ],
+                hard: [
+                    { q: "AI extensions can be added to some visual programming tools.", answer: true },
+                    { q: "Visual programming is only for making animations.", answer: false },
+                    { q: "Debugging is not needed in visual programming.", answer: false }
+                ]
+            },
+            4: {
+                easy: [
+                    { q: "A guessing game can be made with code.", answer: true },
+                    { q: "Testing a program helps find bugs.", answer: true },
+                    { q: "You should ignore errors when coding.", answer: false }
+                ],
+                medium: [
+                    { q: "AI can be added to a project to make it smarter.", answer: true },
+                    { q: "A project is finished after writing the first version.", answer: false },
+                    { q: "User input can be stored in a variable.", answer: true }
+                ],
+                hard: [
+                    { q: "Optimization means improving a program’s efficiency.", answer: true },
+                    { q: "All AI projects require advanced math.", answer: false },
+                    { q: "Good programmers never need to debug.", answer: false }
+                ]
+            }
+        };
+
+        const quizState = {
+            1: { level:null, qs:[], idx:0, turn:1, active:false, cp1:0, cp2:0, answered:false },
+            2: { level:null, qs:[], idx:0, turn:1, active:false, cp1:0, cp2:0, answered:false },
+            3: { level:null, qs:[], idx:0, turn:1, active:false, cp1:0, cp2:0, answered:false },
+            4: { level:null, qs:[], idx:0, turn:1, active:false, cp1:0, cp2:0, answered:false }
+        };
+
+        function getName(n) { return n===1 ? (p1NameInput.value||'Player 1') : (p2NameInput.value||'Player 2'); }
+        function clearTurn() { p1Card.classList.remove('active-turn'); p2Card.classList.remove('active-turn'); }
+        function setTurn(modId) {
+            const s = quizState[modId]; if(!s.active) return;
+            p1Card.classList.remove('active-turn'); p2Card.classList.remove('active-turn');
+            if(s.turn===1) p1Card.classList.add('active-turn'); else p2Card.classList.add('active-turn');
+        }
+
+        function renderQuiz(modId) {
+            const s = quizState[modId];
+            const container = document.getElementById(`mod${modId}QuizContainer`);
+            if(!s.active || !s.qs.length) { container.innerHTML = '<p style="padding:1rem;">Select a level to start the quiz.</p>'; clearTurn(); return; }
+            const q = s.qs[s.idx];
+            const turnPlayer = s.turn;
+            const playerName = getName(turnPlayer);
+            let html = `
+                <div class="quiz-play-area">
+                    <div class="turn-indicator">🎯 It's <strong>${playerName}</strong>'s turn</div>
+                    <div class="question-text">📌 ${q.q}</div>
+                    <div class="answer-buttons">
+                        <button class="answer-btn btn-yes" id="answerYesBtn">True ✅</button>
+                        <button class="answer-btn btn-no" id="answerNoBtn">False ❌</button>
+                    </div>
+                    <div id="feedbackArea" class="feedback-message"></div>
+                    <div class="score-summary">📊 This level: ${getName(1)} correct: <span id="localP1">0</span> | ${getName(2)} correct: <span id="localP2">0</span></div>
+                </div>`;
+            container.innerHTML = html;
+            document.getElementById('answerYesBtn').addEventListener('click', ()=>handleAnswer(modId, true));
+            document.getElementById('answerNoBtn').addEventListener('click', ()=>handleAnswer(modId, false));
+            updateLocalScores(modId);
+            setTurn(modId);
+        }
+
+        function updateLocalScores(modId) {
+            const lp1 = document.getElementById('localP1'), lp2 = document.getElementById('localP2');
+            if(!lp1||!lp2) return;
+            const s = quizState[modId];
+            lp1.textContent = s.cp1||0; lp2.textContent = s.cp2||0;
+        }
+
+        function handleAnswer(modId, playerAnswer) {
+            const s = quizState[modId];
+            if(!s.active || !s.qs.length || s.answered) return;
+            s.answered = true;
+            const q = s.qs[s.idx];
+            const isCorrect = (playerAnswer === q.answer);
+            const turnPlayer = s.turn;
+            if(isCorrect) {
+                if(turnPlayer===1) { p1Score++; s.cp1 = (s.cp1||0)+1; }
+                else { p2Score++; s.cp2 = (s.cp2||0)+1; }
+                updateGlobalScores(); updateLocalScores(modId);
+            }
+            const fb = document.getElementById('feedbackArea');
+            if(isCorrect) fb.innerHTML = `<span style="color:#00b894;">✅ Correct! +1 point for ${getName(turnPlayer)}</span>`;
+            else fb.innerHTML = `<span style="color:#d63031;">❌ Wrong! The correct answer is ${q.answer?'True':'False'}.</span>`;
+            document.getElementById('answerYesBtn').disabled = true;
+            document.getElementById('answerNoBtn').disabled = true;
+            setTimeout(()=>{
+                s.answered = false;
+                if(s.idx < s.qs.length-1) {
+                    s.idx++; s.turn = s.turn===1?2:1; renderQuiz(modId);
+                } else {
+                    s.active = false;
+                    const container = document.getElementById(`mod${modId}QuizContainer`);
+                    container.innerHTML = `<div class="quiz-play-area"><h3>🎉 Level Complete!</h3><p>${getName(1)}: ${s.cp1||0} correct | ${getName(2)}: ${s.cp2||0} correct</p><p>Choose another level to keep playing.</p></div>`;
+                    clearTurn();
+                }
+            }, 1800);
+        }
+
+        function startQuiz(modId, level) {
+            const qs = quizData[modId]?.[level]; if(!qs) return;
+            const s = quizState[modId];
+            s.level=level; s.qs=[...qs]; s.idx=0; s.turn=1; s.active=true; s.cp1=0; s.cp2=0; s.answered=false;
+            renderQuiz(modId);
+        }
+
+        function attachLevelListeners(modId) {
+            const container = document.getElementById(`mod${modId}Levels`);
+            if(!container) return;
+            container.addEventListener('click', (e) => {
+                if(e.target.classList.contains('level-btn')) {
+                    const lvl = e.target.getAttribute('data-level');
+                    container.querySelectorAll('.level-btn').forEach(b => b.classList.remove('selected'));
+                    e.target.classList.add('selected');
+                    startQuiz(modId, lvl);
+                }
+            });
+        }
+        [1,2,3,4].forEach(id => attachLevelListeners(id));
+        for(let i=1;i<=4;i++) document.getElementById(`mod${i}QuizContainer`).innerHTML = '<p style="padding:1rem;">Select a level to start.</p>';
+        window.addEventListener('load', updateGlobalScores);
+    })();
+</script>
+</body>
+</html>
